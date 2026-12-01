@@ -50,6 +50,13 @@
       "when": 1793969742540,
       "tag": "0006_restrict_job_poster_reads",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1796107246934,
+      "tag": "0007_restrict_public_job_poster_reads",
+      "breakpoints": true
     }
   ]
 }

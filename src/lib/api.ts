@@ -120,12 +120,6 @@ export function jobIsOpen(job: Pick<Job, "status" | "accepting_applications" | "
   return true;
 }
 
-export async function signedPosterUrl(path?: string | null) {
-  if (!path) return null;
-  const { data } = await supabase.storage.from("job-posters").createSignedUrl(path, 3600);
-  return data?.signedUrl ?? null;
-}
-
 export async function signedResumeUrl(path?: string | null) {
   if (!path) return null;
   const { data } = await supabase.storage.from("resumes").createSignedUrl(path, 3600);

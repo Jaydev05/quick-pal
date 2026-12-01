@@ -1,0 +1,1 @@
+DROP POLICY IF EXISTS "poster public read" ON storage.objects;

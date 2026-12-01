@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useServerFn } from "@tanstack/react-start";
 import {
   ArrowLeft,
   Banknote,
@@ -20,13 +21,13 @@ import { JobCard } from "@/components/jobs/JobCard";
 import { JobStatusBadge } from "@/components/brand/StatusBadge";
 import { Button } from "@/components/ui/button";
 import { ApplyDialog } from "@/components/jobs/ApplyDialog";
+import { getPublicJobPosterUrl } from "@/lib/job-poster.functions";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import {
   fetchJobBySlug,
   fetchSimilarJobs,
   jobIsOpen,
-  signedPosterUrl,
   type JobWithCategory,
 } from "@/lib/api";
 import { EMPLOYMENT_TYPE, type JobStatus } from "@/lib/status";
@@ -57,6 +58,7 @@ export const Route = createFileRoute("/jobs/$slug")({
 function JobDetailPage() {
   const { slug } = Route.useParams();
   const { user } = useAuth();
+  const getPosterUrl = useServerFn(getPublicJobPosterUrl);
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const [applyOpen, setApplyOpen] = useState(false);
@@ -68,7 +70,10 @@ function JobDetailPage() {
 
   const { data: poster } = useQuery({
     queryKey: ["job-poster", job?.poster_path],
-    queryFn: () => signedPosterUrl(job?.poster_path),
+    queryFn: () => {
+      const path = job?.poster_path;
+      return path ? getPosterUrl({ data: { path } }) : null;
+    },
     enabled: Boolean(job?.poster_path),
   });
 
