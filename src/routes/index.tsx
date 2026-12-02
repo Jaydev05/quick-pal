@@ -19,7 +19,7 @@ import { Button } from "@/components/ui/button";
 import { fetchFeaturedJobs } from "@/lib/api";
 import { COMPANY, INDUSTRIES, SERVICES, WHY_US } from "@/lib/site";
 import { JOB_ALERT_GROUPS } from "@/lib/job-alert-groups";
-import { employmentAgencySchema, publicPageUrl, serializeJsonLd } from "@/lib/seo";
+import { employmentAgencySchema, publicPageUrl, serializeJsonLd, PUBLIC_BRAND_IMAGE } from "@/lib/seo";
 import heroImage from "@/assets/hero-office.jpg";
 
 export const Route = createFileRoute("/")({
@@ -41,6 +41,11 @@ export const Route = createFileRoute("/")({
       { property: "og:type", content: "website" },
       { property: "og:url", content: publicPageUrl("/") },
       { name: "twitter:card", content: "summary_large_image" },
+      { property: "og:image", content: PUBLIC_BRAND_IMAGE },
+      { name: "twitter:image", content: PUBLIC_BRAND_IMAGE },
+      { property: "og:image:alt", content: "Jaydev Associates gold logo on black" },
+      { property: "og:image:width", content: "1200" },
+      { property: "og:image:height", content: "630" },
     ],
     links: [{ rel: "canonical", href: publicPageUrl("/") }],
     scripts: [

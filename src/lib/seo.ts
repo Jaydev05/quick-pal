@@ -1,8 +1,10 @@
 import type { JobWithCategory } from "@/lib/api";
 import { COMPANY } from "@/lib/site";
 import { jobIsOpen } from "@/lib/api";
+import searchLogo from "@/assets/jaydev-search-logo.png.asset.json";
 
 export const PUBLIC_SITE_ORIGIN = "https://jaydevassociates.com";
+export const PUBLIC_BRAND_IMAGE = new URL(searchLogo.url, PUBLIC_SITE_ORIGIN).href;
 const ORGANIZATION_ID = `${PUBLIC_SITE_ORIGIN}/#organization`;
 
 export function publicPageUrl(path: string) {
@@ -22,7 +24,8 @@ export const employmentAgencySchema = {
   name: COMPANY.name,
   legalName: "Jaydev Associates LLP",
   url: PUBLIC_SITE_ORIGIN,
-  logo: publicPageUrl("/media/jaydev-logo.png"),
+  logo: PUBLIC_BRAND_IMAGE,
+  image: PUBLIC_BRAND_IMAGE,
   telephone: COMPANY.phone,
   email: COMPANY.email,
   sameAs: [COMPANY.instagram, COMPANY.linkedin],
