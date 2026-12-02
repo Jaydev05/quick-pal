@@ -31,18 +31,22 @@ export function SectionHeading({
   title,
   description,
   align = "center",
+  level = "h2",
 }: {
   eyebrow?: string;
   title: string;
   description?: string;
   align?: "center" | "left";
+  level?: "h1" | "h2";
 }) {
+  const HeadingTag = level;
+
   return (
     <header className={cn("max-w-2xl", align === "center" && "mx-auto text-center")}>
       {eyebrow && <p className="eyebrow">{eyebrow}</p>}
-      <h2 className="font-display mt-2 text-3xl font-bold tracking-tight text-foreground md:text-4xl">
+      <HeadingTag className="font-display mt-2 text-3xl font-bold tracking-tight text-foreground md:text-4xl">
         {title}
-      </h2>
+      </HeadingTag>
       {description && <p className="mt-4 text-base text-muted-foreground">{description}</p>}
       <div className={cn("gold-rule mt-6", align === "center" && "mx-auto")} />
     </header>

@@ -4,6 +4,7 @@ import { PublicShell } from "@/components/layout/PublicShell";
 import { Section, SectionHeading } from "@/components/home/Section";
 import { Button } from "@/components/ui/button";
 import { WHY_US } from "@/lib/site";
+import { publicPageUrl } from "@/lib/seo";
 
 export const Route = createFileRoute("/why-jaydev-associates")({
   staticData: { sitemap: true },
@@ -21,8 +22,10 @@ export const Route = createFileRoute("/why-jaydev-associates")({
         content: "Six reasons businesses partner with Jaydev Associates.",
       },
       { property: "og:type", content: "website" },
+      { property: "og:url", content: publicPageUrl("/why-jaydev-associates") },
       { name: "twitter:card", content: "summary" },
     ],
+    links: [{ rel: "canonical", href: publicPageUrl("/why-jaydev-associates") }],
   }),
   component: WhyPage,
 });
@@ -36,6 +39,7 @@ function WhyPage() {
           eyebrow="Why us"
           title="Built around your operational reality"
           description="One accountable partner instead of five separate vendors."
+          level="h1"
         />
       </Section>
 

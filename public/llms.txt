@@ -1,0 +1,16 @@
+# Jaydev Associates
+
+> Jaydev Associates LLP provides recruitment and staffing support in Mangaon, Raigad, and across India when requirements arise, alongside security, facility management, IT, and real estate services.
+
+Recruitment is Jaydev Associates' primary business. Public job listings are available on the website. Course information is published separately on the Courses page.
+
+## Public pages
+
+- [Home](/): Recruitment, professional services, and current opportunities.
+- [Recruitment services](/recruitment): Employer-facing recruitment and staffing information.
+- [Current jobs](/jobs): Public job vacancies and application links.
+- [Services](/services): Recruitment, security, facility management, IT, and real estate services.
+- [About](/about): Company information, leadership, and registrations.
+- [Courses](/courses): Selected fire and industrial safety course information.
+- [Why Jaydev Associates](/why-jaydev-associates): Company approach and service information.
+- [Contact](/contact): Public contact and enquiry options.

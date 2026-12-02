@@ -12,17 +12,26 @@ import udyamPreview from "@/assets/udyam-website-copy.png.asset.json";
 import udyamDocument from "@/assets/udyam-website-copy.pdf.asset.json";
 import isoPreview from "@/assets/iso-9001-2015-certificate.jpg.asset.json";
 import isoDocument from "@/assets/iso-9001-2015-certificate.pdf.asset.json";
+import { aboutPageSchema, employmentAgencySchema, publicPageUrl, serializeJsonLd } from "@/lib/seo";
 
 export const Route = createFileRoute("/about")({
   staticData: { sitemap: true },
-  head: () => ({ meta: [
-    { title: "About Jaydev Associates LLP | Our Story, Leadership & Registrations" },
-    { name: "description", content: "Learn about Jaydev Associates LLP, founder Jay Doshi, our professional services, company credentials and official registrations." },
-    { property: "og:title", content: "About Jaydev Associates LLP" },
-    { property: "og:description", content: "Our story, leadership, services and official company registrations." },
-    { property: "og:type", content: "website" },
-    { name: "twitter:card", content: "summary" },
-  ] }),
+  head: () => ({
+    meta: [
+      { title: "About Jaydev Associates LLP | Our Story, Leadership & Registrations" },
+      { name: "description", content: "Learn about Jaydev Associates LLP, founder Jay Doshi, our professional services, company credentials and official registrations." },
+      { property: "og:title", content: "About Jaydev Associates LLP" },
+      { property: "og:description", content: "Our story, leadership, services and official company registrations." },
+      { property: "og:type", content: "website" },
+      { property: "og:url", content: publicPageUrl("/about") },
+      { name: "twitter:card", content: "summary" },
+    ],
+    links: [{ rel: "canonical", href: publicPageUrl("/about") }],
+    scripts: [
+      { type: "application/ld+json", children: serializeJsonLd(employmentAgencySchema) },
+      { type: "application/ld+json", children: serializeJsonLd(aboutPageSchema()) },
+    ],
+  }),
   component: AboutPage,
 });
 

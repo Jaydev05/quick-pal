@@ -4,8 +4,8 @@ export const COMPANY = {
   phone: "+91 7744975512",
   phoneHref: "tel:+917744975512",
   whatsappNumber: "917744975512",
-  email: "jaydevassociates25@gmail.com",
-  emailHref: "mailto:jaydevassociates25@gmail.com",
+  email: "info@jaydevassociates.com",
+  emailHref: "mailto:info@jaydevassociates.com",
   addressLines: [
     "489, Near SBI Bank,",
     "Old Bazar Peth, Goregaon,",

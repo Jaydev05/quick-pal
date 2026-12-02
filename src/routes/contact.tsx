@@ -19,6 +19,7 @@ import {
 } from "@/components/ui/select";
 import { supabase } from "@/integrations/supabase/client";
 import { COMPANY, ENQUIRY_SERVICES, whatsappLink } from "@/lib/site";
+import { publicPageUrl } from "@/lib/seo";
 
 export const Route = createFileRoute("/contact")({
   staticData: { sitemap: true },
@@ -28,16 +29,18 @@ export const Route = createFileRoute("/contact")({
       {
         name: "description",
         content:
-          "Call +91 7744975512, email jaydevassociates25@gmail.com or send an enquiry to Jaydev Associates, Old Bazar Peth, Goregaon, Mangaon, Raigad.",
+          "Contact Jaydev Associates in Mangaon, Raigad for recruitment, security, facility, IT, real estate and course enquiries. Call +91 7744975512 or email info@jaydevassociates.com.",
       },
-      { property: "og:title", content: "Contact Jaydev Associates" },
+      { property: "og:title", content: "Contact Jaydev Associates | Mangaon, Raigad" },
       {
         property: "og:description",
         content: "Reach our team for recruitment, security, facility, IT or property enquiries.",
       },
       { property: "og:type", content: "website" },
+      { property: "og:url", content: publicPageUrl("/contact") },
       { name: "twitter:card", content: "summary" },
     ],
+    links: [{ rel: "canonical", href: publicPageUrl("/contact") }],
   }),
   component: ContactPage,
 });
@@ -105,6 +108,7 @@ function ContactPage() {
           eyebrow="Contact"
           title="Let's discuss your requirement"
           description="Send an enquiry and our team will respond during business hours."
+          level="h1"
         />
       </Section>
 

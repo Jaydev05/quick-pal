@@ -19,6 +19,7 @@ import { Button } from "@/components/ui/button";
 import { fetchFeaturedJobs } from "@/lib/api";
 import { COMPANY, INDUSTRIES, SERVICES, WHY_US } from "@/lib/site";
 import { JOB_ALERT_GROUPS } from "@/lib/job-alert-groups";
+import { employmentAgencySchema, publicPageUrl, serializeJsonLd } from "@/lib/seo";
 import heroImage from "@/assets/hero-office.jpg";
 
 export const Route = createFileRoute("/")({
@@ -29,16 +30,21 @@ export const Route = createFileRoute("/")({
       {
         name: "description",
         content:
-          "Jaydev Associates delivers recruitment, security, facility management, IT and real estate services across Maharashtra. Your Growth, Our Commitment.",
+          "Recruitment and staffing support in Mangaon, Raigad and across India when requirements arise, alongside security, facility management, IT and real estate services.",
       },
       { property: "og:title", content: "Jaydev Associates | Your Growth, Our Commitment" },
       {
         property: "og:description",
         content:
-          "Multi-domain business services: recruitment, security, facility management, IT solutions and real estate.",
+          "Recruitment and staffing in Mangaon, Raigad and across India when requirements arise, with security, facility, IT and real estate services.",
       },
       { property: "og:type", content: "website" },
+      { property: "og:url", content: publicPageUrl("/") },
       { name: "twitter:card", content: "summary_large_image" },
+    ],
+    links: [{ rel: "canonical", href: publicPageUrl("/") }],
+    scripts: [
+      { type: "application/ld+json", children: serializeJsonLd(employmentAgencySchema) },
     ],
   }),
   component: HomePage,
@@ -148,6 +154,13 @@ function HomePage() {
                     {service.cta} <ArrowRight />
                   </Link>
                 </Button>
+                {service.slug === "recruitment" && (
+                  <Button asChild variant="link" className="mt-1 justify-start px-0">
+                    <Link to="/recruitment">
+                      Recruitment for employers <ArrowRight />
+                    </Link>
+                  </Button>
+                )}
               </article>
             );
           })}

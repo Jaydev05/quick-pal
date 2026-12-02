@@ -26,6 +26,7 @@ import { PublicShell } from "@/components/layout/PublicShell";
 import { Section, SectionHeading } from "@/components/home/Section";
 import { Button } from "@/components/ui/button";
 import { COMPANY, whatsappLink } from "@/lib/site";
+import { publicPageUrl } from "@/lib/seo";
 
 export const Route = createFileRoute("/courses")({
   staticData: { sitemap: true },
@@ -44,8 +45,10 @@ export const Route = createFileRoute("/courses")({
           "Explore six selected MSBTE and certification courses with clear eligibility, duration and course enquiry support.",
       },
       { property: "og:type", content: "website" },
+      { property: "og:url", content: publicPageUrl("/courses") },
       { name: "twitter:card", content: "summary_large_image" },
     ],
+    links: [{ rel: "canonical", href: publicPageUrl("/courses") }],
   }),
   component: CoursesPage,
 });

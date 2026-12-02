@@ -4,6 +4,7 @@ import { PublicShell } from "@/components/layout/PublicShell";
 import { Section, SectionHeading } from "@/components/home/Section";
 import { Button } from "@/components/ui/button";
 import { SERVICES } from "@/lib/site";
+import { publicPageUrl } from "@/lib/seo";
 
 export const Route = createFileRoute("/services")({
   staticData: { sitemap: true },
@@ -13,7 +14,7 @@ export const Route = createFileRoute("/services")({
       {
         name: "description",
         content:
-          "Recruitment solutions, security services, facility management, IT solutions and real estate services from Jaydev Associates.",
+          "Recruitment and staffing in Mangaon, Raigad and across India when requirements arise, alongside security, facility management, IT and real estate services.",
       },
       { property: "og:title", content: "Our Services | Jaydev Associates" },
       {
@@ -22,8 +23,10 @@ export const Route = createFileRoute("/services")({
           "Five service verticals covering hiring, security, facilities, technology and property.",
       },
       { property: "og:type", content: "website" },
+      { property: "og:url", content: publicPageUrl("/services") },
       { name: "twitter:card", content: "summary" },
     ],
+    links: [{ rel: "canonical", href: publicPageUrl("/services") }],
   }),
   component: ServicesPage,
 });
@@ -37,6 +40,7 @@ function ServicesPage() {
           eyebrow="Services"
           title="Complete professional service solutions"
           description="One partner across recruitment, security, facility management, IT and real estate."
+          level="h1"
         />
       </Section>
 
@@ -55,6 +59,11 @@ function ServicesPage() {
                   {service.cta} <ArrowRight />
                 </Link>
               </Button>
+              {service.slug === "recruitment" && (
+                <Button asChild variant="outline" className="mt-3">
+                  <Link to="/recruitment">Employer recruitment services</Link>
+                </Button>
+              )}
             </div>
             <ul className="grid gap-3 sm:grid-cols-2">
               {service.points.map((point) => (

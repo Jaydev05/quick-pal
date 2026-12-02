@@ -28,35 +28,61 @@ import {
   fetchJobBySlug,
   fetchSimilarJobs,
   jobIsOpen,
-  type JobWithCategory,
 } from "@/lib/api";
 import { EMPLOYMENT_TYPE, type JobStatus } from "@/lib/status";
 import { formatDate, formatExperience, formatSalary, jobLocation } from "@/lib/format";
 import { COMPANY, whatsappLink } from "@/lib/site";
+import { jobPostingSchema, publicPageUrl, serializeJsonLd } from "@/lib/seo";
 
 export const Route = createFileRoute("/jobs/$slug")({
   staticData: { sitemap: true },
-  head: ({ params }) => ({
-    meta: [
-      { title: `Job Opening | Jaydev Associates` },
-      {
-        name: "description",
-        content: `Details and online application for the ${params.slug.replace(/-/g, " ")} opening at Jaydev Associates.`,
-      },
-      { property: "og:title", content: "Job Opening | Jaydev Associates" },
-      {
-        property: "og:description",
-        content: "View the role details and apply online with Jaydev Associates.",
-      },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary" },
-    ],
-  }),
+  loader: ({ params }) => fetchJobBySlug(params.slug),
+  head: ({ params, loaderData }) => {
+    const job = loaderData;
+    const location = job
+      ? [job.city, job.state, job.country].filter((part) => Boolean(part?.trim())).join(", ")
+      : "";
+    const publicJob = job?.is_public ? job : null;
+    const pageTitle = publicJob
+      ? `${publicJob.title}${location ? ` in ${location}` : ""} | Jaydev Associates`
+      : "Job opening unavailable | Jaydev Associates";
+    const pageDescription = publicJob
+      ? jobSearchDescription(publicJob.title, location, publicJob.description)
+      : "This job opening is no longer available. Browse current vacancies with Jaydev Associates.";
+    const indexable = Boolean(publicJob && jobIsOpen(publicJob));
+    const structuredData = publicJob ? jobPostingSchema(publicJob) : null;
+    const pageUrl = publicPageUrl(`/jobs/${publicJob?.slug ?? params.slug}`);
+
+    return {
+      meta: [
+        { title: pageTitle },
+        { name: "description", content: pageDescription },
+        { property: "og:title", content: pageTitle },
+        { property: "og:description", content: pageDescription },
+        { property: "og:type", content: "website" },
+        { property: "og:url", content: pageUrl },
+        { name: "twitter:card", content: "summary" },
+        ...(!indexable ? [{ name: "robots", content: "noindex, nofollow" }] : []),
+      ],
+      links: [{ rel: "canonical", href: pageUrl }],
+      scripts: structuredData
+        ? [{ type: "application/ld+json", children: serializeJsonLd(structuredData) }]
+        : [],
+    };
+  },
   component: JobDetailPage,
 });
 
+function jobSearchDescription(title: string, location: string, description: string) {
+  const place = location ? ` in ${location}` : "";
+  const summary = description.replace(/\s+/g, " ").trim();
+  const text = `Apply for ${title}${place} with Jaydev Associates. ${summary}`;
+  return text.length > 160 ? `${text.slice(0, 157).trimEnd()}…` : text;
+}
+
 function JobDetailPage() {
   const { slug } = Route.useParams();
+  const initialJob = Route.useLoaderData();
   const { user } = useAuth();
   const getPosterUrl = useServerFn(getPublicJobPosterUrl);
   const navigate = useNavigate();
@@ -66,6 +92,8 @@ function JobDetailPage() {
   const { data: job, isLoading } = useQuery({
     queryKey: ["job", slug],
     queryFn: () => fetchJobBySlug(slug),
+    initialData: initialJob,
+    staleTime: 30_000,
   });
 
   const { data: poster } = useQuery({
@@ -79,18 +107,19 @@ function JobDetailPage() {
 
   const { data: similar } = useQuery({
     queryKey: ["similar-jobs", job?.id],
-    queryFn: () => fetchSimilarJobs(job as JobWithCategory),
+    queryFn: () => (job ? fetchSimilarJobs(job) : Promise.resolve([])),
     enabled: Boolean(job),
   });
 
   const { data: existingApplication } = useQuery({
     queryKey: ["my-application", job?.id, user?.id],
     queryFn: async () => {
+      if (!job || !user) return null;
       const { data } = await supabase
         .from("applications")
         .select("id, application_code, current_status")
-        .eq("job_id", job!.id)
-        .eq("candidate_id", user!.id)
+        .eq("job_id", job.id)
+        .eq("candidate_id", user.id)
         .maybeSingle();
       return data;
     },
@@ -100,11 +129,12 @@ function JobDetailPage() {
   const { data: saved } = useQuery({
     queryKey: ["saved-job", job?.id, user?.id],
     queryFn: async () => {
+      if (!job || !user) return null;
       const { data } = await supabase
         .from("saved_jobs")
         .select("id")
-        .eq("job_id", job!.id)
-        .eq("candidate_id", user!.id)
+        .eq("job_id", job.id)
+        .eq("candidate_id", user.id)
         .maybeSingle();
       return data;
     },
@@ -174,10 +204,11 @@ function JobDetailPage() {
   }
 
   async function share() {
+    if (!job) return;
     const url = window.location.href;
     if (navigator.share) {
       try {
-        await navigator.share({ title: job!.title, url });
+        await navigator.share({ title: job.title, url });
         return;
       } catch {
         /* cancelled */

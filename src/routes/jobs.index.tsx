@@ -16,6 +16,7 @@ import {
 } from "@/components/ui/select";
 import { fetchCategories, fetchPublicJobs } from "@/lib/api";
 import { EMPLOYMENT_TYPE, EMPLOYMENT_TYPE_LIST } from "@/lib/status";
+import { publicPageUrl } from "@/lib/seo";
 
 type JobSearch = {
   q?: string;
@@ -57,8 +58,10 @@ export const Route = createFileRoute("/jobs/")({
         content: "Search and apply for live vacancies with Jaydev Associates.",
       },
       { property: "og:type", content: "website" },
+      { property: "og:url", content: publicPageUrl("/jobs") },
       { name: "twitter:card", content: "summary" },
     ],
+    links: [{ rel: "canonical", href: publicPageUrl("/jobs") }],
   }),
   component: JobsPage,
 });
@@ -123,6 +126,7 @@ function JobsPage() {
           eyebrow="Recruitment"
           title="Current job openings"
           description="Live vacancies from our client network. Create a free candidate account to apply and track progress."
+          level="h1"
         />
 
         <form

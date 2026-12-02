@@ -1,6 +1,7 @@
 # Roadmap
 
 - [ ] Apply public-site SEO improvements: page-specific metadata and canonicals, accurate job listing previews/schema, headings, AI crawler guidance, and public/private route checks.
+- [ ] Add a recruitment-focused public page reflecting confirmed Mangaon/Raigad coverage and pan-India work when requirements are available.
 
 - [x] Add in-app private CRM document previews, requested candidate rows, and stoppable cached Groq correction controls; helper tests and build pass.
 - [ ] Run corrections on stored resumes and verify private document previews in the actual CRM; requires the super admin's OTP-verified session.

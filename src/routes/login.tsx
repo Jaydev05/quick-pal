@@ -36,6 +36,7 @@ export const Route = createFileRoute("/login")({
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
+      { name: "robots", content: "noindex, nofollow" },
     ],
   }),
   component: LoginPage,
