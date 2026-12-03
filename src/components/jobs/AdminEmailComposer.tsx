@@ -10,6 +10,7 @@ import { Label } from "@/components/ui/label";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { composedEmailSchema, renderComposedEmail, type ReceivedEmail } from "@/lib/admin-email";
 import { sendAdminEmail, getReceivedEmails, getReceivedEmail } from "@/lib/admin-email.functions";
+export { MailboxInbox as AdminEmailInbox } from "./MailboxInbox";
 
 export function AdminEmailComposer() {
   const send = useServerFn(sendAdminEmail);
@@ -58,7 +59,7 @@ export function AdminEmailComposer() {
   </section>;
 }
 
-export function AdminEmailInbox() {
+export function ResendEmailInbox() {
   const load = useServerFn(getReceivedEmails);
   const read = useServerFn(getReceivedEmail);
   const query = useQuery({ queryKey: ["received-emails"], queryFn: () => load(), retry: false });

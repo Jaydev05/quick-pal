@@ -1,5 +1,7 @@
 # Roadmap
 
+- [ ] Connect the existing private mailbox: paginated past emails, message previews, attachments and reviewable CRM resume import; preserve outgoing email and OTP.
+
 - [x] Apply public-site SEO improvements: page-specific metadata and canonicals, accurate job listing previews/schema, headings, AI crawler guidance, and public/private route checks.
 - [x] Add a recruitment-focused public page reflecting confirmed Mangaon/Raigad coverage and pan-India work when requirements are available.
 
