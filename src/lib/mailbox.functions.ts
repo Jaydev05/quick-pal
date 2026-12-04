@@ -11,7 +11,10 @@ export const getMailboxEmails = createServerFn({ method: "POST" }).middleware([r
   try {
     const { listMailbox } = await import("./mailbox.server");
     return { available: true, message: "", ...await listMailbox(password, data.page) };
-  } catch { return { available: false, message: "Mailbox could not be loaded. Please retry or check the saved mailbox credentials.", emails: [], total: 0 }; }
+  } catch {
+    console.error("[mailbox] inbox read failed; check connection availability and saved credentials");
+    return { available: false, message: "Mailbox could not be loaded. Please retry or check the saved mailbox credentials.", emails: [], total: 0 };
+  }
 });
 
 export const getMailboxMessage = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth]).inputValidator(z.object({ id: mailboxId, attachment: z.number().int().min(0).max(100).optional() })).handler(async ({ context, data }) => {
@@ -21,7 +24,10 @@ export const getMailboxMessage = createServerFn({ method: "POST" }).middleware([
   if (!password) throw new Error("Mailbox connection is not configured.");
   const { readMailbox } = await import("./mailbox.server");
   let email;
-  try { email = await readMailbox(password, data.id); } catch { throw new Error("This email could not be opened. Refresh and retry."); }
+  try { email = await readMailbox(password, data.id); } catch {
+    console.error("[mailbox] message read failed; refresh inbox and check connection availability");
+    throw new Error("This email could not be opened. Refresh and retry.");
+  }
   if (data.attachment !== undefined) {
     const file = email.attachments[data.attachment];
     if (!file || !resumeAttachment(file.filename ?? "")) throw new Error("Select a PDF, DOCX or DOC resume.");

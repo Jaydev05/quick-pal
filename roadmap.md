@@ -1,5 +1,6 @@
 # Roadmap
 
+- [x] Fix the published mailbox transport with native secure sockets; regression tests and compilation verified without changing outgoing emails or OTP. Live inbox verification remains blocked by administrator OTP sign-in and publishing.
 - [x] Connect the existing private mailbox: paginated past emails, message previews, attachments and reviewable CRM resume import; preserve outgoing email and OTP. Live mailbox history/message reads and 27 tests passed.
 - [ ] Verify inbox previews and CRM import/save through the super-admin screen, plus a published-mailbox smoke test; requires the administrator's OTP-verified sign-in and publishing.
 

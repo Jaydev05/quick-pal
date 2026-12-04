@@ -1,24 +1,27 @@
-import { connect } from "node:tls";
 import { Buffer } from "node:buffer";
 import PostalMime from "postal-mime";
 import { pageUids } from "./mailbox";
+import { connectMailboxTransport } from "./mailbox-transport.server";
 
 // Restricted, read-only IMAP transport. No caller-controlled host or commands.
 async function openMailbox(password: string) {
-  const socket = connect({ host: "imap.hostinger.com", port: 993, rejectUnauthorized: true });
-  let bytes = Buffer.alloc(0), failure: Error | null = null, wake: (() => void) | null = null, tag = 0;
-  socket.on("data", (chunk: Buffer) => { bytes = Buffer.concat([bytes, chunk]); wake?.(); });
-  const stop = () => { failure = new Error("Mailbox connection ended. Please retry."); wake?.(); };
-  socket.on("error", stop); socket.on("end", stop);
-  const timer = setTimeout(() => { stop(); socket.destroy(); }, 30000);
-  const wait = async () => { if (failure) throw failure; await new Promise<void>(resolve => { wake = resolve; }); wake = null; if (failure) throw failure; };
+  const socket = await connectMailboxTransport();
+  const reader = socket.readable.getReader();
+  let bytes: Buffer = Buffer.alloc(0), tag = 0, timedOut = false;
+  const timer = setTimeout(() => { timedOut = true; socket.close(); void reader.cancel().catch(() => {}); }, 30000);
+  const wait = async () => {
+    const chunk = await reader.read();
+    if (timedOut) throw new Error("Mailbox connection timed out.");
+    if (chunk.done) throw new Error("Mailbox connection ended. Please retry.");
+    bytes = Buffer.concat([bytes, chunk.value]);
+  };
   async function line() {
     while (bytes.indexOf("\r\n") < 0) await wait();
     const end = bytes.indexOf("\r\n"), result = bytes.subarray(0, end).toString("utf8"); bytes = bytes.subarray(end + 2); return result;
   }
   async function command(value: string) {
     const id = `M${++tag}`, literals: Buffer[] = [], lines: string[] = [];
-    socket.write(`${id} ${value}\r\n`);
+    await socket.write(Buffer.from(`${id} ${value}\r\n`));
     while (true) {
       const next = await line();
       if (next.startsWith(`${id} `)) {
@@ -35,7 +38,7 @@ async function openMailbox(password: string) {
       } else lines.push(next);
     }
   }
-  const close = () => { clearTimeout(timer); socket.destroy(); };
+  const close = () => { clearTimeout(timer); socket.close(); void reader.cancel().catch(() => {}); };
   try {
     if (!(await line()).startsWith("* OK")) throw new Error("Mailbox is unavailable.");
     if (/[\r\n\0]/.test(password)) throw new Error("Mailbox credentials need updating.");
