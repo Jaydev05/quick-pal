@@ -1,6 +1,7 @@
 # Roadmap
 
-- [ ] Connect the existing private mailbox: paginated past emails, message previews, attachments and reviewable CRM resume import; preserve outgoing email and OTP.
+- [x] Connect the existing private mailbox: paginated past emails, message previews, attachments and reviewable CRM resume import; preserve outgoing email and OTP. Live mailbox history/message reads and 27 tests passed.
+- [ ] Verify inbox previews and CRM import/save through the super-admin screen, plus a published-mailbox smoke test; requires the administrator's OTP-verified sign-in and publishing.
 
 - [x] Apply public-site SEO improvements: page-specific metadata and canonicals, accurate job listing previews/schema, headings, AI crawler guidance, and public/private route checks.
 - [x] Add a recruitment-focused public page reflecting confirmed Mangaon/Raigad coverage and pan-India work when requirements are available.
@@ -24,7 +25,7 @@
 - [x] Add a super-admin-only branded Resend composer and record sending outcomes in email history; sending, failure and duplicate safeguards tested.
 - [x] Check receiving support without changing the existing mailbox or domain records; Resend reports a sending-only key.
 - [ ] Verify composer preview and a live send in the super-admin panel (current preview session is an employee; requires super-admin OTP sign-in).
-- [ ] Enable receiving in the super-admin inbox (requires a Full access Resend key and explicit receiving-domain or mailbox-forwarding setup).
+- [x] Replace the Resend-only received list with the existing secure mailbox, without changing mailbox DNS or outbound sending.
 
 - [x] Add secure code-only Resend OTP for the main administrator.
 - [x] Add employee creation, credential emails, mandatory password changes and access management.
