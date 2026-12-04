@@ -7,6 +7,16 @@
 import { defineConfig } from "@lovable.dev/vite-tanstack-config";
 
 export default defineConfig({
+  plugins: [{
+    name: "mailbox-native-socket-builtin",
+    enforce: "pre",
+    resolveId(source) {
+      // A runtime-provided built-in, not an external npm dependency.
+      // Nitro already recognizes it; the intermediate SSR build must too.
+      if (source === "cloudflare:sockets") return { id: source, external: true };
+      return null;
+    },
+  }],
   tanstackStart: {
     // Redirect TanStack Start's bundled server entry to src/server.ts (our SSR error wrapper).
     // nitro/vite builds from this
