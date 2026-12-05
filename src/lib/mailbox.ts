@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-export const mailboxId = z.string().regex(/^\d+:\d+$/, "Select a valid mailbox message.");
+export const mailboxId = z.string().regex(/^[A-Za-z0-9_-]{6,64}$/, "Select a valid mailbox message.");
 export const mailboxPage = z.object({ page: z.number().int().min(0).max(10000).default(0) });
 export const resumeAttachment = (name: string) => /\.(pdf|docx|doc)$/i.test(name);
 export const MAILBOX_PAGE_SIZE = 25;
