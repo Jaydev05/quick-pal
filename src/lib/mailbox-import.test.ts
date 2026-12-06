@@ -29,4 +29,9 @@ describe("one-click email resume import", () => {
     const result = await importMailboxResumes({ page: async () => [message("a")], attachments: async () => [], importFile: async () => { throw new Error("Must not import"); }, stopped: () => false, update: () => {} });
     expect(result.checked).toBe(1); expect(result.withoutResume).toBe(1); expect(result.imported).toBe(0);
   });
+  it("reports interrupted pagination without losing earlier saved candidates", async () => {
+    let imported = 0, failed = 0, running = true;
+    await expect(importMailboxResumes({ page: async p => { if (p) throw new Error("Connection lost"); return [message("a")]; }, attachments: async () => [{ index: 0, name: "cv.pdf", resume: true }], importFile: async () => "imported", stopped: () => false, update: state => { imported = state.imported; failed = state.failed; running = state.running; } })).rejects.toThrow("Connection lost");
+    expect(imported).toBe(1); expect(failed).toBe(1); expect(running).toBe(false);
+  });
 });

@@ -54,6 +54,9 @@ export async function importMailboxResumes(deps: ImportDependencies) {
       }
       if (!fresh) break;
     }
+  } catch (error) {
+    failure("Mailbox scan interrupted. Run import again to check remaining emails.");
+    throw error;
   } finally {
     state.running = false; state.cancelled = deps.stopped(); state.current = ""; publish();
   }
