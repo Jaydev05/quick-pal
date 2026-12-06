@@ -101,6 +101,8 @@ export const deskCandidates = createServerFn({ method: "POST" })
     if (data.placed === "only") query = query.eq("recruitment_status", "Placed");
     if (data.placed === "exclude") query = query.neq("recruitment_status", "Placed");
     if (data.resumesOnly) query = query.neq("resume_path", "");
+    if (data.documents === "excluded") query = query.eq("processing_status", "Non-candidate");
+    else if (data.documents === "candidates") query = query.neq("processing_status", "Non-candidate");
     for (const key of ["education", "specialization", "skills", "location", "designation"] as const)
       if (data[key]) query = query.ilike(key, `%${data[key].replace(/[%_]/g, "\\$&")}%`);
     if (data.min !== undefined) query = query.gte("experience_years", data.min);
@@ -295,24 +297,38 @@ export const deskRepairResume = createServerFn({ method: "POST" })
   .inputValidator(idSchema.extend({ text: z.string().max(60000).optional() }))
   .handler(async ({ data, context }) => {
     await authorize(context);
-    const { data: row, error } = await context.supabase.from("desk_candidates").select("id,extracted_text,file_hash,resume_path,updated_at").eq("id", data.id).single();
+    const { data: row, error } = await context.supabase.from("desk_candidates").select("id,extracted_text,file_hash,resume_path,resume_name,processing_status,updated_at").eq("id", data.id).single();
     if (error || !row?.resume_path) return { status: "failed" as const, message: "No resume is attached." };
     const text = data.text || row.extracted_text;
+    if (row.processing_status === "Non-candidate") return { status: "excluded" as const, message: "Non-candidate document retained separately." };
     if (text.trim().length < 20) return { status: "unreadable" as const, message: "This resume needs text extraction or manual review." };
     const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(`crm-profile-v2:${text}`));
     const hash = Array.from(new Uint8Array(digest), n => n.toString(16).padStart(2, "0")).join("");
     const { data: cached, error: cacheError } = await context.supabase.from("desk_activity").select("id").eq("entity_id", row.id).eq("action", "resume_enriched").eq("label", hash).limit(1);
     if (cacheError) return { status: "failed" as const, message: "Could not check previous analysis." };
-    if (cached?.length) return { status: "cached" as const, message: "Already analysed." };
     try {
-      const { groqResumeProfile } = await import("./groq-resume.server");
+      const { groqReviewDocument } = await import("./groq-resume.server");
+      const { localDocumentKind } = await import("./resume-review");
       const { resumeProfilePatch, resumeIdentityPatch } = await import("./crm-resume");
-      const patch = resumeProfilePatch(await groqResumeProfile(text));
+      const localKind = localDocumentKind(text, row.resume_name);
+      if (cached?.length && localKind !== "non_candidate") return { status: "cached" as const, message: "Already analysed; saved corrections preserved." };
+      const analysis = localKind === "non_candidate" ? { kind: localKind, profile: {} } : await groqReviewDocument(text);
+      if (analysis.kind === "non_candidate") {
+        const { data: excluded, error: excludeError } = await context.supabase.from("desk_candidates").update({ processing_status: "Non-candidate" }).eq("id", row.id).eq("updated_at", row.updated_at).select("id").maybeSingle();
+        if (excludeError || !excluded) return { status: "failed" as const, message: "Document changed; retry classification." };
+        return { status: "excluded" as const, message: "Non-candidate document retained separately." };
+      }
+      if (analysis.kind !== "candidate") return { status: "failed" as const, message: "Candidate identity is unclear; manual review required." };
+      const patch = resumeProfilePatch(analysis.profile);
       if (!Object.keys(patch).length) return { status: "failed" as const, message: "No reliable details were found." };
-      const { data: saved, error: updateError } = await context.supabase.from("desk_candidates").update({ ...patch, ...resumeIdentityPatch(patch), extracted_text: text, processing_status: "Needs review" }).eq("id", row.id).eq("updated_at", row.updated_at).select("id").maybeSingle();
+      const { data: saved, error: updateError } = await context.supabase.from("desk_candidates").update({ ...patch, ...resumeIdentityPatch(patch), extracted_text: text, processing_status: patch.full_name ? "Ready" : "Needs review" }).eq("id", row.id).eq("updated_at", row.updated_at).select("id").maybeSingle();
       if (updateError?.code === "23505") return { status: "failed" as const, message: "These contact details belong to another candidate. Please review both records." };
       if (updateError || !saved) return { status: "failed" as const, message: "Record changed or could not be saved. Please review it." };
       const { error: logError } = await context.supabase.from("desk_activity").insert({ entity_id: row.id, entity_type: "desk_candidates", action: "resume_enriched", label: hash, actor_id: context.userId });
       return { status: "updated" as const, message: logError ? "Updated; analysis cache could not be recorded." : "Resume details updated." };
-    } catch (e) { return { status: "failed" as const, message: e instanceof Error ? e.message : "Resume analysis could not finish." }; }
+    } catch (e) {
+      const { ResumeBusyError } = await import("./groq-resume.server");
+      if (e instanceof ResumeBusyError) return { status: "busy" as const, message: e.message, retryAfter: e.retryAfter };
+      return { status: "failed" as const, message: e instanceof Error ? e.message : "Resume analysis could not finish." };
+    }
   });

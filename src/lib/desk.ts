@@ -47,7 +47,7 @@ export const candidateSchema = z.object({
   resume_path: text(300),
   resume_name: text(),
   file_hash: text(64),
-  processing_status: z.enum(["Ready", "Needs review", "Manual entry"]).default("Manual entry"),
+  processing_status: z.enum(["Ready", "Needs review", "Manual entry", "Non-candidate"]).default("Manual entry"),
   recruitment_status: z.enum(recruitmentStatuses).default("Looking for job"),
   source: text(), desired_job: text(1000), arrived_on: optionalDate, interview_on: optionalDate,
   placed_on: optionalDate, placement_company: text(), partner_id: z.string().uuid().nullable().default(null),
@@ -97,6 +97,7 @@ export const searchSchema = z.object({
   page: z.number().int().min(0).default(0),
   status: z.union([z.enum(recruitmentStatuses), z.literal("")]).default(""),
   resumesOnly: z.boolean().default(false),
+  documents: z.enum(["candidates", "excluded", "all"]).default("candidates"),
   placed: z.enum(["all", "only", "exclude"]).default("all"),
 });
 export function identityKeys(email: string, phone: string) {

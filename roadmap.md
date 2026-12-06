@@ -1,5 +1,10 @@
 # Roadmap
 
+- [ ] Review existing resumes with cached analysis, bounded busy-server retries, non-candidate isolation, and preserved placement data; run in the main administrator's verified session.
+- [ ] Add persistent incremental mailbox intake, candidate-only filtering and Groq review before saving.
+- [ ] Add safe duplicate-proof candidate account invitations and populated candidate profiles without exposing passwords.
+- [ ] Test review/import/onboarding rules and verify real CRM saves and read-back.
+
 - [x] Add one-click import of all mailbox resume attachments with progress, cancellation, duplicate protection and local extraction; 34 targeted tests pass and preview build reports OK.
 - [ ] Verify bulk import and CRM read-back in the administrator screen; available test account is correctly denied administrator access, so this requires the main administrator's OTP-verified sign-in.
 
