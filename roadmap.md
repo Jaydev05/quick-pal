@@ -1,5 +1,8 @@
 # Roadmap
 
+- [ ] Add one-click import of all mailbox resume attachments with progress, cancellation, duplicate protection and local extraction.
+- [ ] Test bulk-import rules and verify the OTP-protected import/save screen where administrator access is available.
+
 - [x] Correct publishing resolution of the mailbox native socket built-in; automated build reports OK and eight mailbox tests pass. Read inbox, pagination, preview, download and CRM-import call paths; all share the corrected transport.
 - [x] Fix the published mailbox transport with native secure sockets; regression tests and compilation verified without changing outgoing emails or OTP. Live inbox verification remains blocked by administrator OTP sign-in and publishing.
 - [x] Connect the existing private mailbox: paginated past emails, message previews, attachments and reviewable CRM resume import; preserve outgoing email and OTP. Live mailbox history/message reads and 27 tests passed.
