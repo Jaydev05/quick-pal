@@ -1,8 +1,10 @@
 import { createFileRoute, redirect } from "@tanstack/react-router";
 import { deskAccess } from "@/lib/desk.functions";
+import { z } from "zod";
 import { CrmWorkspace } from "@/components/desk/CrmWorkspace";
 export const Route = createFileRoute("/crm")({
   ssr: false,
+  validateSearch: z.object({ candidate: z.string().uuid().optional() }),
   staticData: { sitemap: "exclude-subtree" },
   beforeLoad: async () => { try { await deskAccess(); } catch { throw redirect({ to: "/auth", search: { redirect: "/crm" } }); } },
   head: () => ({ meta: [

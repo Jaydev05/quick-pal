@@ -3,12 +3,12 @@ import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { mailboxId, mailboxPage, resumeAttachment } from "./mailbox";
 
-export const getMailboxEmails = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth]).inputValidator(mailboxPage).handler(async ({ context, data }) => {
+export const getMailboxEmails = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth]).inputValidator(mailboxPage.extend({ since: z.string().datetime().optional() })).handler(async ({ context, data }) => {
   const { assertStaff } = await import("./staff-access.server");
   await assertStaff(context.supabase, context.userId, true);
   try {
     const { listMailbox } = await import("./gmail-mailbox.server");
-    return { available: true, message: "", ...await listMailbox(data.page) };
+    return { available: true, message: "", ...await listMailbox(data.page, data.since) };
   } catch {
     console.error("[mailbox] inbox read failed; check connection availability and saved credentials");
     return { available: false, message: "Mailbox could not be loaded. Please retry or check the saved mailbox credentials.", emails: [], total: 0 };

@@ -43,10 +43,11 @@ async function batchMetadata(ids: string[]): Promise<Meta[]> {
   return out;
 }
 
-export async function listMailbox(page: number) {
+export async function listMailbox(page: number, since = "") {
   let token: string | undefined, list: ListResult = {};
   for (let i = 0; i <= page; i++) {
-    list = await gmail<ListResult>("/messages", { q: MAILBOX_QUERY, maxResults: String(MAILBOX_PAGE_SIZE), ...(token ? { pageToken: token } : {}) });
+    const seconds = since ? Math.floor(new Date(since).getTime() / 1000) - 120 : 0;
+    list = await gmail<ListResult>("/messages", { q: `${MAILBOX_QUERY}${seconds > 0 ? ` after:${seconds}` : ""}`, maxResults: String(MAILBOX_PAGE_SIZE), ...(token ? { pageToken: token } : {}) });
     token = list.nextPageToken;
     if (i < page && !token) return { emails: [], total: page * MAILBOX_PAGE_SIZE };
   }

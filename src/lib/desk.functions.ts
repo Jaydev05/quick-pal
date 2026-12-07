@@ -2,6 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { candidateSchema, companySchema, itemSchema, callSchema, searchSchema, identityKeys } from "./desk";
+import { crmSearchFilter } from "./crm-search";
 
 const idSchema = z.object({ id: z.string().uuid() });
 async function authorize(context: {
@@ -95,8 +96,8 @@ export const deskCandidates = createServerFn({ method: "POST" })
         "id,full_name,phone,email,education,specialization,college,skills,experience_years,designation,company,location,preferred_location,summary,keywords,resume_path,resume_name,processing_status,created_at,updated_at,recruitment_status,source,desired_job,arrived_on,interview_on,placed_on,placement_company,partner_id,salary_package,offer_path,offer_name,notes",
         { count: "exact" },
       );
-    if (data.q)
-      query = query.textSearch("search_vector", data.q, { type: "websearch", config: "english" });
+    const filter = crmSearchFilter(data.q);
+    if (filter) query = query.or(filter);
     if (data.status) query = query.eq("recruitment_status", data.status);
     if (data.placed === "only") query = query.eq("recruitment_status", "Placed");
     if (data.placed === "exclude") query = query.neq("recruitment_status", "Placed");
@@ -120,7 +121,11 @@ export const deskCandidates = createServerFn({ method: "POST" })
       count,
     } = await query.order("id").range(data.page * 50, data.page * 50 + 49);
     if (error) throw new Error("Candidate search could not finish.");
-    return { rows: rows ?? [], count: count ?? 0 };
+    const ids = (rows ?? []).map(row => row.id);
+    const { data: reviews, error: reviewError } = ids.length ? await context.supabase.from("desk_activity").select("entity_id").eq("action", "resume_enriched").in("entity_id", ids) : { data: [], error: null };
+    if (reviewError) throw new Error("Review status could not be loaded.");
+    const reviewed = new Set((reviews ?? []).map(row => row.entity_id));
+    return { rows: (rows ?? []).map(row => ({ ...row, reviewed: row.processing_status === "Ready" || reviewed.has(row.id) })), count: count ?? 0 };
   });
 export type DeskCandidate = Awaited<ReturnType<typeof deskCandidates>>["rows"][number];
 export const deskRecordSearch = createServerFn({ method: "POST" })
@@ -141,7 +146,7 @@ export const deskRecordSearch = createServerFn({ method: "POST" })
   });
 export const deskSaveCandidate = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator(candidateSchema)
+  .inputValidator(candidateSchema.extend({ receivedAt: z.string().datetime().optional() }))
   .handler(async ({ data, context }) => {
     await authorize(context);
     if (data.resume_path && !data.resume_path.startsWith(`${context.userId}/`))
@@ -149,8 +154,8 @@ export const deskSaveCandidate = createServerFn({ method: "POST" })
     if (data.offer_path && !data.offer_path.startsWith(`${context.userId}/`))
       throw new Error("Invalid private offer-letter reference.");
     const keys = identityKeys(data.email, data.phone);
-    const { id, ...fields } = data;
-    const record = { ...fields, email: keys.email, email_key: keys.email, phone_key: keys.phone };
+    const { id, receivedAt, ...fields } = data;
+    const record = { ...fields, email: keys.email, email_key: keys.email, phone_key: keys.phone, ...(!id && data.source === "Email" && receivedAt ? { created_at: receivedAt } : {}) };
     const query = id
       ? context.supabase.from("desk_candidates").update(record).eq("id", id)
       : context.supabase.from("desk_candidates").insert(record);
@@ -160,6 +165,11 @@ export const deskSaveCandidate = createServerFn({ method: "POST" })
         "This email, mobile number or resume is already stored. Open that candidate to replace the resume.",
       );
     if (error || !saved) throw new Error("Candidate could not be saved.");
+    if (data.processing_status === "Ready" && data.extracted_text) {
+      const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(`crm-profile-v2:${data.extracted_text}`));
+      const hash = Array.from(new Uint8Array(digest), n => n.toString(16).padStart(2, "0")).join("");
+      await context.supabase.from("desk_activity").insert({ entity_type: "desk_candidates", entity_id: saved.id, action: "resume_enriched", label: hash, actor_id: context.userId });
+    }
     return saved;
   });
 export const deskCandidateDetails = createServerFn({ method: "POST" })
@@ -311,7 +321,10 @@ export const deskRepairResume = createServerFn({ method: "POST" })
       const { localDocumentKind } = await import("./resume-review");
       const { resumeProfilePatch, resumeIdentityPatch } = await import("./crm-resume");
       const localKind = localDocumentKind(text, row.resume_name);
-      if (cached?.length && localKind !== "non_candidate") return { status: "cached" as const, message: "Already analysed; saved corrections preserved." };
+       if (cached?.length && localKind !== "non_candidate") {
+         await context.supabase.from("desk_candidates").update({ processing_status: "Ready" }).eq("id", row.id).eq("updated_at", row.updated_at);
+         return { status: "cached" as const, message: "Already analysed; saved corrections preserved." };
+       }
       const analysis = localKind === "non_candidate" ? { kind: localKind, profile: {} } : await groqReviewDocument(text);
       if (analysis.kind === "non_candidate") {
         const { data: excluded, error: excludeError } = await context.supabase.from("desk_candidates").update({ processing_status: "Non-candidate" }).eq("id", row.id).eq("updated_at", row.updated_at).select("id").maybeSingle();

@@ -1,8 +1,8 @@
 import { candidateSchema, type DeskCandidateInput } from "./desk";
 import type { MailboxMessage } from "./mailbox";
 
-export type ImportProgress = { checked: number; imported: number; duplicates: number; failed: number; withoutResume: number; current: string; running: boolean; cancelled: boolean; errors: string[] };
-export const emptyImportProgress = (): ImportProgress => ({ checked: 0, imported: 0, duplicates: 0, failed: 0, withoutResume: 0, current: "", running: true, cancelled: false, errors: [] });
+export type ImportProgress = { checked: number; imported: number; duplicates: number; excluded: number; failed: number; withoutResume: number; current: string; running: boolean; cancelled: boolean; errors: string[] };
+export const emptyImportProgress = (): ImportProgress => ({ checked: 0, imported: 0, duplicates: 0, excluded: 0, failed: 0, withoutResume: 0, current: "", running: true, cancelled: false, errors: [] });
 
 export function emailResumeCandidate(extracted: DeskCandidateInput, filename: string, hash: string) {
   const missingName = !extracted.full_name.trim();
@@ -16,7 +16,9 @@ export function emailResumeCandidate(extracted: DeskCandidateInput, filename: st
 type ImportDependencies = {
   page: (page: number) => Promise<MailboxMessage[]>;
   attachments: (id: string) => Promise<{ index: number; name: string; resume: boolean }[]>;
-  importFile: (id: string, index: number) => Promise<"imported" | "duplicate">;
+  importFile: (id: string, index: number, message: MailboxMessage) => Promise<"imported" | "duplicate" | "excluded">;
+  completed?: Set<string>;
+  complete?: (id: string) => Promise<void>;
   stopped: () => boolean;
   update: (progress: ImportProgress) => void;
 };
@@ -36,7 +38,9 @@ export async function importMailboxResumes(deps: ImportDependencies) {
         if (deps.stopped()) break;
         if (seen.has(message.id)) continue;
         seen.add(message.id); fresh = true;
+        if (deps.completed?.has(message.id)) continue;
         state.current = message.subject; publish();
+        const failuresBefore = state.failed;
         try {
           const files = (await deps.attachments(message.id)).filter(file => file.resume);
           if (!files.length) state.withoutResume++;
@@ -44,12 +48,15 @@ export async function importMailboxResumes(deps: ImportDependencies) {
             if (deps.stopped()) break;
             state.current = file.name; publish();
             try {
-              const result = await deps.importFile(message.id, file.index);
-              if (result === "duplicate") state.duplicates++; else state.imported++;
+              const result = await deps.importFile(message.id, file.index, message);
+              if (result === "duplicate") state.duplicates++; else if (result === "excluded") state.excluded++; else state.imported++;
             } catch { failure(file.name); }
             publish();
           }
         } catch { failure(message.subject); }
+        if (!deps.stopped() && state.failed === failuresBefore) {
+          try { await deps.complete?.(message.id); } catch { failure(message.subject); }
+        }
         state.checked++; publish();
       }
       if (!fresh) break;
