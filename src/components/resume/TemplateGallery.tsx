@@ -1,0 +1,20 @@
+import {useMemo,useState} from 'react';
+import {Link} from '@tanstack/react-router';
+import {Eye,ArrowRight,Search,ZoomIn,ZoomOut} from 'lucide-react';
+import {Button} from '@/components/ui/button';
+import {Input} from '@/components/ui/input';
+import {Dialog,DialogContent,DialogTitle,DialogDescription} from '@/components/ui/dialog';
+import {templates,type ResumeTemplate} from '@/lib/resume/templates';
+import {sampleResume,defaultDesign} from '@/lib/resume/schema';
+import {ResumePreview} from './ResumePreview';
+export function TemplateGallery({featured=false}:{featured?:boolean}){
+ const [query,setQuery]=useState('');const [filter,setFilter]=useState('All Templates');const [preview,setPreview]=useState<ResumeTemplate|null>(null);const [zoom,setZoom]=useState(100);
+ const sample=useMemo(sampleResume,[]);const design=useMemo(defaultDesign,[]);
+ const filtered=templates.filter(t=>`${t.name} ${t.category} ${t.audience}`.toLowerCase().includes(query.toLowerCase())&&(filter==='All Templates'||filter==='Free Templates'||filter==='Premium Templates'&&!t.basic||filter==='Basic Templates'&&t.basic||t.audience===filter||filter==='ATS-Friendly'&&t.ats));
+ const filters=['All Templates','Free Templates','Basic Templates','Premium Templates','ATS-Friendly','Fresher','Experienced','IT & Software','Engineering','Management','Finance','Marketing','Healthcare','Other Industries'];
+ return <section>{!featured&&<><div className="relative mb-4 max-w-md"><Search className="absolute left-3 top-3 size-4 text-muted-foreground"/><Input aria-label="Search templates" value={query} onChange={e=>setQuery(e.target.value)} placeholder="Search templates or industries" className="pl-9"/></div><div className="mb-6 flex flex-wrap gap-2">{filters.map(f=><Button key={f} size="sm" variant={filter===f?'default':'outline'} onClick={()=>setFilter(f)}>{f}</Button>)}</div><p className="mb-5 text-sm text-muted-foreground">{filtered.length} templates</p></>}
+ <div className="grid gap-x-6 gap-y-9 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">{(featured?templates.filter((_,i)=>[0,8,16,24].includes(i)):filtered).map(t=><article key={t.id} className="min-w-0 overflow-hidden rounded-lg border border-border bg-card"><div className="resume-thumbnail p-5"><ResumePreview data={sample} template={t} design={design} thumbnail/></div><div className="p-4"><p className="mb-2 text-xs font-medium text-muted-foreground">{t.category}</p><h3 className="text-base font-semibold">{t.name}</h3><div className="my-3 flex flex-wrap gap-2 text-xs"><span className="text-success">Free preview</span>{t.basic&&<span className="text-muted-foreground">Basic collection</span>}{t.ats&&<span className="text-muted-foreground">ATS-friendly</span>}</div><div className="flex flex-wrap gap-2"><Button size="sm" variant="outline" onClick={()=>{setPreview(t);setZoom(100);}}><Eye/>Preview</Button><Button size="sm" asChild><Link to="/resume-builder/editor" search={{template:t.id}}><ArrowRight/>Use template</Link></Button></div></div></article>)}</div>
+ {!filtered.length&&<p className="py-12 text-center text-muted-foreground">No templates match your search.</p>}
+ <Dialog open={Boolean(preview)} onOpenChange={open=>{if(!open)setPreview(null);}}><DialogContent className="max-h-[90dvh] max-w-3xl overflow-y-auto"><DialogTitle>{preview?.name}</DialogTitle><DialogDescription>{preview?.category} · Included for preview and export during Phase 1.</DialogDescription><div className="flex items-center gap-2"><Button size="icon" variant="outline" aria-label="Zoom out" disabled={zoom<=60} onClick={()=>setZoom(v=>v-20)}><ZoomOut/></Button><span className="w-12 text-center text-xs">{zoom}%</span><Button size="icon" variant="outline" aria-label="Zoom in" disabled={zoom>=160} onClick={()=>setZoom(v=>v+20)}><ZoomIn/></Button>{preview&&<Button asChild className="ml-auto"><Link to="/resume-builder/editor" search={{template:preview.id}}>Use this template</Link></Button>}</div><div className="overflow-auto bg-muted p-3"><div style={{width:`${zoom}%`,minWidth:280}}>{preview&&<ResumePreview data={sample} template={preview} design={design}/>}</div></div></DialogContent></Dialog>
+ </section>;
+}

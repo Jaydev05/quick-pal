@@ -57,6 +57,13 @@
       "when": 1796107246934,
       "tag": "0007_restrict_public_job_poster_reads",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1796742928751,
+      "tag": "0008_resume_builder_foundation",
+      "breakpoints": true
     }
   ]
 }

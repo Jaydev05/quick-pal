@@ -1,0 +1,2 @@
+import {publicPageUrl} from '@/lib/seo';
+export function resumeHead(title:string,description:string,path:string,privatePage=false){return {meta:[{title:`${title} | Jaydev Associates`},{name:'description',content:description},{property:'og:title',content:`${title} | Jaydev Associates`},{property:'og:description',content:description},{property:'og:type',content:'website'},{name:'twitter:card',content:'summary_large_image'},...(privatePage?[{name:'robots',content:'noindex, nofollow'}]:[])],links:[{rel:'canonical',href:publicPageUrl(path)}]};}

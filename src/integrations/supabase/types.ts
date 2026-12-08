@@ -24,6 +24,7 @@ export type Database = {
           entity_type: string | null
           id: string
         }
+        ComputedFields: never
         Insert: {
           action: string
           actor_id?: string | null
@@ -55,6 +56,7 @@ export type Database = {
           id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           attempts?: number
           auth_token_hash: string
@@ -84,6 +86,7 @@ export type Database = {
           user_id: string
           verified_at: string
         }
+        ComputedFields: never
         Insert: {
           expires_at: string
           session_id: string
@@ -111,6 +114,7 @@ export type Database = {
             | Database["public"]["Enums"]["application_status"]
             | null
         }
+        ComputedFields: never
         Insert: {
           application_id: string
           candidate_visible_note?: string | null
@@ -159,6 +163,7 @@ export type Database = {
           resume_path: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           application_code: string
           applied_at?: string
@@ -204,6 +209,7 @@ export type Database = {
           name: string
           slug: string
         }
+        ComputedFields: never
         Insert: {
           active?: boolean
           created_at?: string
@@ -239,6 +245,7 @@ export type Database = {
           updated_at: string
           vacancies: string
         }
+        ComputedFields: never
         Insert: {
           address?: string
           commission_basis?: string
@@ -283,6 +290,7 @@ export type Database = {
           id: string
           label: string
         }
+        ComputedFields: never
         Insert: {
           action: string
           actor_id?: string
@@ -318,6 +326,7 @@ export type Database = {
           remarks: string
           subject: string
         }
+        ComputedFields: never
         Insert: {
           called_at: string
           candidate_id: string
@@ -396,6 +405,7 @@ export type Database = {
           summary: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           arrived_on?: string | null
           college?: string
@@ -428,7 +438,7 @@ export type Database = {
           resume_name?: string
           resume_path?: string
           salary_package?: string
-          search_vector?: unknown
+          search_vector?: never
           skills?: string
           source?: string
           specialization?: string
@@ -467,7 +477,7 @@ export type Database = {
           resume_name?: string
           resume_path?: string
           salary_package?: string
-          search_vector?: unknown
+          search_vector?: never
           skills?: string
           source?: string
           specialization?: string
@@ -501,6 +511,7 @@ export type Database = {
           title: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           call_id?: string | null
           candidate_id?: string | null
@@ -565,6 +576,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           active?: boolean
           created_at?: string
@@ -608,6 +620,7 @@ export type Database = {
           notes: string | null
           status: string
         }
+        ComputedFields: never
         Insert: {
           application_id: string
           created_at?: string
@@ -682,6 +695,7 @@ export type Database = {
           title: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           accepting_applications?: boolean
           additional_info?: string | null
@@ -787,6 +801,7 @@ export type Database = {
           sent_at: string | null
           status_history_id: string | null
         }
+        ComputedFields: never
         Insert: {
           application_id: string
           candidate_id: string
@@ -847,6 +862,7 @@ export type Database = {
           type: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           body?: string | null
           created_at?: string
@@ -882,6 +898,7 @@ export type Database = {
           reference_number: string | null
           status: Database["public"]["Enums"]["payment_status"]
         }
+        ComputedFields: never
         Insert: {
           amount?: number
           application_id: string
@@ -939,6 +956,7 @@ export type Database = {
           state: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           city?: string | null
           country?: string | null
@@ -1001,6 +1019,7 @@ export type Database = {
           status_code: number | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           feature: string
           message?: string | null
@@ -1024,6 +1043,7 @@ export type Database = {
           id: string
           job_id: string
         }
+        ComputedFields: never
         Insert: {
           candidate_id: string
           created_at?: string
@@ -1062,6 +1082,7 @@ export type Database = {
           status: Database["public"]["Enums"]["enquiry_status"]
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           assigned_to?: string | null
           company?: string | null
@@ -1100,6 +1121,7 @@ export type Database = {
           updated_at: string
           value: string | null
         }
+        ComputedFields: never
         Insert: {
           key: string
           updated_at?: string
@@ -1112,6 +1134,43 @@ export type Database = {
         }
         Relationships: []
       }
+      user_resumes: {
+        Row: {
+          content_json: NonNullable<Json>
+          created_at: string
+          design_json: NonNullable<Json>
+          id: string
+          template_id: string
+          title: string
+          updated_at: string
+          user_id: string
+          version: number
+        }
+        ComputedFields: never
+        Insert: {
+          content_json?: NonNullable<Json>
+          created_at?: string
+          design_json?: NonNullable<Json>
+          id?: string
+          template_id?: string
+          title?: string
+          updated_at?: string
+          user_id: string
+          version?: number
+        }
+        Update: {
+          content_json?: NonNullable<Json>
+          created_at?: string
+          design_json?: NonNullable<Json>
+          id?: string
+          template_id?: string
+          title?: string
+          updated_at?: string
+          user_id?: string
+          version?: number
+        }
+        Relationships: []
+      }
       user_roles: {
         Row: {
           created_at: string
@@ -1119,6 +1178,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -1138,8 +1198,8 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      admin_exists: { Args: never; Returns: boolean }
-      claim_admin: { Args: never; Returns: boolean }
+      admin_exists: { Args: Record<PropertyKey, never>; Returns: boolean }
+      claim_admin: { Args: Record<PropertyKey, never>; Returns: boolean }
       consume_admin_login_challenge: {
         Args: { challenge_id: string; digest: string }
         Returns: {
@@ -1155,7 +1215,7 @@ export type Database = {
         Returns: boolean
       }
       is_staff: { Args: { _user_id: string }; Returns: boolean }
-      next_job_code: { Args: never; Returns: string }
+      next_job_code: { Args: Record<PropertyKey, never>; Returns: string }
     }
     Enums: {
       app_role: "admin" | "recruiter" | "candidate"

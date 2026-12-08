@@ -301,3 +301,20 @@
 @utility animate-rise {
   animation: rise-in 620ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
+
+/* Isolated document canvas and resume workbench tokens. */
+:root { --resume-paper:#ffffff; --resume-ink:#20242b; --resume-muted:#59626d; --resume-wash:#edf1f3; --resume-teal:#176f75; --resume-blue:#245a94; --resume-berry:#8b365e; --resume-forest:#30694f; --resume-workspace:#f0f3f5; --resume-shadow:0 4px 18px #20242b14; }
+@font-face { font-family:"Resume Sans"; src:url("/__l5e/assets-v1/50c5e481-bda0-4f13-8460-84a7ead28582/resume-sans.ttf") format("truetype"); font-weight:400; font-style:normal; font-display:swap; }
+@font-face { font-family:"Resume Sans"; src:url("/__l5e/assets-v1/756467b8-b0d8-43d6-8061-bab5c1d46ce4/resume-sans-bold.ttf") format("truetype"); font-weight:700; font-style:normal; font-display:swap; }
+@font-face { font-family:"Resume Serif"; src:url("/__l5e/assets-v1/8395e972-c4b6-4720-b2f8-447f85912f66/resume-serif.ttf") format("truetype"); font-weight:400; font-style:normal; font-display:swap; }
+@font-face { font-family:"Resume Serif"; src:url("/__l5e/assets-v1/db6188a5-ac95-4f22-af92-90399fb6a638/resume-serif-bold.ttf") format("truetype"); font-weight:700; font-style:normal; font-display:swap; }
+.resume-workbench { --background:var(--resume-paper); --foreground:var(--resume-ink); --primary:var(--resume-teal); --primary-foreground:var(--resume-paper); --card:var(--resume-paper); --card-foreground:var(--resume-ink); --muted:var(--resume-workspace); --muted-foreground:var(--resume-muted); --border:var(--resume-wash); --input:var(--resume-wash); background:var(--background); color:var(--foreground); }
+.resume-workbench h1,.resume-workbench h2,.resume-workbench h3 {letter-spacing:0;}
+.resume-paper { background:var(--resume-paper); box-shadow:var(--resume-shadow); }
+.resume-thumbnail { background:var(--resume-workspace); aspect-ratio:210/297; overflow:hidden; }
+.resume-loading {background:var(--resume-wash);aspect-ratio:210/297;}
+.resume-preview-area {background:var(--resume-workspace);}
+.resume-editor-grid {display:grid;grid-template-columns:minmax(0,1fr);}
+.resume-accent-ink{background:var(--resume-ink)} .resume-accent-teal{background:var(--resume-teal)} .resume-accent-blue{background:var(--resume-blue)} .resume-accent-berry{background:var(--resume-berry)} .resume-accent-forest{background:var(--resume-forest)}
+@media(min-width:1280px){.resume-editor-grid{grid-template-columns:minmax(280px,340px) minmax(0,1fr) 250px;} .resume-editor-pane{max-height:calc(100dvh - 180px);overflow-y:auto;}}
+@media(prefers-reduced-motion:reduce){.resume-workbench *{scroll-behavior:auto;animation:none;transition:none;}}

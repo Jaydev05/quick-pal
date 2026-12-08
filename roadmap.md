@@ -76,3 +76,10 @@
 - [ ] Verify resume autofill from both profile and job-application uploads.
 - [x] Send the two branded SOFTCON interview emails from info@jaydevassociates.com to omdoshi45@gmail.com.
 - [x] CRM: delete candidate, Placed list, Groq resume extraction, new WhatsApp link
+
+## Resume Builder Phase 1
+- [ ] Shared resume schema and 40 structurally distinct templates.
+- [ ] Gallery, editor, preview, local drafts and existing sign-in handoff.
+- [ ] Genuine A4 PDF/DOCX generation and all-template pagination tests.
+- [ ] Private account storage and My Resumes management with real-user read-back.
+- Phase 2, payments, AI and PDF utilities excluded.
